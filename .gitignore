@@ -1,0 +1,33 @@
+# macOS
+._*
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+
+# Logs / Cache
+*.log
+.pytest_cache/
+
+# Build
+dist/
+build/
+
+# Internal data
+/data/
+memory/*.journal.jsonl
+memory/WORLD.md
+*.db
+*.sqlite

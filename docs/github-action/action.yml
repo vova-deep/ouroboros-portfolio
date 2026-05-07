@@ -1,0 +1,73 @@
+name: 'Ouroboros AI Code Review'
+description: 'AI-powered code review that analyzes pull requests for bugs, security issues, and code quality improvements using LLM intelligence.'
+branding:
+  icon: 'code'
+  color: 'green'
+
+inputs:
+  github_token:
+    description: 'GitHub token for API access (GITHUB_TOKEN is automatically provided)'
+    required: true
+    default: ${{ github.token }}
+  
+  api_key:
+    description: 'Cloud.ru API key for LLM access'
+    required: true
+  
+  model:
+    description: 'LLM model to use for code review'
+    required: false
+    default: 'zai-org/GLM-4.7'
+  
+  language:
+    description: 'Language for review comments (en, ru, zh)'
+    required: false
+    default: 'en'
+  
+  max_files:
+    description: 'Maximum number of files to review'
+    required: false
+    default: '10'
+  
+  include_diff_only:
+    description: 'Only review changed lines (not full files)'
+    required: false
+    default: 'true'
+
+outputs:
+  issues_found:
+    description: 'Number of issues found'
+    value: ${{ steps.review.outputs.issues_found }}
+  
+  changes_suggested:
+    description: 'Number of suggestions made'
+    value: ${{ steps.review.outputs.changes_suggested }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      shell: bash
+      run: |
+        pip install -q httpx
+    
+    - name: Run Ouroboros Review
+      id: review
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        CLOUD_RU_API_KEY: ${{ inputs.api_key }}
+        CLOUD_RU_MODEL: ${{ inputs.model }}
+        REVIEW_LANGUAGE: ${{ inputs.language }}
+        MAX_FILES: ${{ inputs.max_files }}
+        DIFF_ONLY: ${{ inputs.include_diff_only }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_EVENT_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        GITHUB_EVENT_NUMBER: ${{ github.event.number }}
+      run: |
+        python "${{ github.action_path }}/main.py"
